@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Calculadora de Barrotes PRO</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family: Arial, Helvetica, sans-serif;
+    background: linear-gradient(135deg,#066b35,#11a84f);
+    min-height:100vh;
+    padding:20px;
+}
+
+.container{
+    max-width:900px;
+    margin:auto;
+    background:white;
+    border-radius:25px;
+    overflow:hidden;
+    box-shadow:0 20px 60px rgba(0,0,0,0.25);
+}
+
+.topo{
+    background:linear-gradient(135deg,#0b7a3b,#13a353);
+    padding:35px;
+    color:white;
+    text-align:center;
+}
+
+.topo h1{
+    font-size:38px;
+}
+
+.conteudo{
+    padding:35px;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+}
+
+@media(max-width:700px){
+    .grid{grid-template-columns:1fr;}
+    .botoes{flex-direction:column;}
+}
+
+label{
+    font-weight:bold;
+    display:block;
+    margin-bottom:8px;
+}
+
+input{
+    width:100%;
+    padding:16px;
+    border:2px solid #ddd;
+    border-radius:14px;
+    font-size:16px;
+}
+
+.botoes{
+    display:flex;
+    gap:15px;
+    margin-top:20px;
+}
+
+button{
+    flex:1;
+    padding:18px;
+    border:none;
+    border-radius:14px;
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.btn1{background:#0b7a3b;}
+.btn2{background:#13a353;}
+.btn3{background:#666;}
+
+.resultado{
+    margin-top:35px;
+    display:none;
+}
+
+.cards{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    gap:15px;
+}
+
+.card{
+    background:#f8fff9;
+    border:2px solid #d8f5e2;
+    border-radius:18px;
+    padding:20px;
+    text-align:center;
+}
+
+.card h3{
+    color:#666;
+    font-size:15px;
+}
+
+.card strong{
+    font-size:28px;
+    color:#0b7a3b;
+}
+
+.barra{
+    height:35px;
+    background:#e6e6e6;
+    border-radius:30px;
+    overflow:hidden;
+}
+
+.preenchimento{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg,#0b7a3b,#13a353);
+    transition:1s;
+}
+
+.visual{
+    margin-top:30px;
+}
+
+.barrotes{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+}
+
+.barrote150,.barrote160{
+    color:white;
+    padding:15px;
+    border-radius:10px;
+    font-weight:bold;
+    min-width:90px;
+    text-align:center;
+}
+
+.barrote150{background:#0b7a3b;}
+.barrote160{background:#13a353;}
+
+.tipoResultado{
+    margin-top:20px;
+    text-align:center;
+    font-size:18px;
+    font-weight:bold;
+}
+
+.status-ok{color:#0b7a3b;}
+.status-alerta{color:#ff8c00;}
+.status-critico{color:#d10000;}
+
+.footer{
+    text-align:center;
+    padding:20px;
+    color:#888;
+    font-size:13px;
+}
+
+/* 🟢 SOBRA PADRONIZADA */
+.sobra-box{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    font-weight:600;
+    line-height:1.2;
+}
+
+/* OK */
+.sobra-ok{
+    color:#0b7a3b;
+    font-size:18px;
+}
+
+/* CRÍTICO */
+.sobra-critico{
+    color:#d10000;
+    font-size:18px;
+}
+
+/* LABEL */
+.sobra-label{
+    font-size:12px;
+    opacity:0.85;
+}
+
+/* VALOR */
+.sobra-valor{
+    font-size:22px; /* 🔥 aumentado */
+    font-weight:bold;
+}
+
+/* ALERTA CARD */
+.critico{
+    border:3px solid #ff2b2b !important;
+    background:#fff1f1 !important;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="topo">
+    <h1>Calculadora de Barrotes PRO</h1>
+    <p>Sistema industrial inteligente</p>
+</div>
+
+<div class="conteudo">
+
+<div class="grid">
+
+    <div>
+        <label>Espaço (mm)</label>
+        <input type="number" id="espaco">
+    </div>
+
+    <div>
+        <label>150 mm</label>
+        <input type="number" id="q150">
+    </div>
+
+    <div>
+        <label>160 mm</label>
+        <input type="number" id="q160">
+    </div>
+
+</div>
+
+<div class="botoes">
+
+    <button class="btn1" onclick="melhor()">Melhor</button>
+    <button class="btn2" onclick="manual()">Manual</button>
+    <button class="btn3" onclick="limpar()">Limpar</button>
+
+</div>
+
+<div class="resultado" id="resultado">
+
+<div class="cards">
+
+    <div class="card">
+        <h3>150 mm</h3>
+        <strong id="r150">0</strong>
+    </div>
+
+    <div class="card">
+        <h3>160 mm</h3>
+        <strong id="r160">0</strong>
+    </div>
+
+    <div class="card">
+        <h3>Total</h3>
+        <strong id="rtotal">0</strong>
+    </div>
+
+    <div class="card" id="sobraCard">
+        <h3>Sobra</h3>
+        <div id="rsobra"></div>
+    </div>
+
+</div>
+
+<div class="barra">
+    <div class="preenchimento" id="barra"></div>
+</div>
+
+<div class="visual">
+    <div class="barrotes" id="vis"></div>
+</div>
+
+<div class="tipoResultado" id="tipo"></div>
+
+</div>
+
+</div>
+
+<div class="footer">
+    Calculadora de Barrotes PRO © 2026
+</div>
+
+</div>
+
+<script>
+
+function mostrar(r){
+
+document.getElementById("resultado").style.display="block";
+
+r150.innerText=r.q150;
+r160.innerText=r.q160;
+rtotal.innerText=r.total+" mm";
+
+let sobraEl=document.getElementById("rsobra");
+let card=document.getElementById("sobraCard");
+let tipo=document.getElementById("tipo");
+
+card.classList.remove("critico");
+
+if(r.sobra < 0){
+
+    let excesso = Math.abs(r.sobra);
+
+    sobraEl.innerHTML =
+    "<div class='sobra-box sobra-critico'>" +
+        "<div class='sobra-label'>ULTRAPASSOU</div>" +
+        "<div class='sobra-valor'>" + excesso + " mm</div>" +
+    "</div>";
+
+    card.classList.add("critico");
+
+    tipo.innerText="CRÍTICO - Ajuste necessário";
+    tipo.className="tipoResultado status-critico";
+
+}else{
+
+    sobraEl.innerHTML =
+    "<div class='sobra-box sobra-ok'>" +
+        "<div class='sobra-label'>SOBRA</div>" +
+        "<div class='sobra-valor'>" + r.sobra + " mm</div>" +
+    "</div>";
+
+    if(r.sobra <= 50){
+        tipo.innerText="ATENÇÃO - Ajuste fino";
+        tipo.className="tipoResultado status-alerta";
+    }else{
+        tipo.innerText="OK - Dentro do padrão";
+        tipo.className="tipoResultado status-ok";
+    }
+}
+
+barra.style.width = ((r.total / r.espaco) * 100) + "%";
+
+vis.innerHTML = "";
+for(let i=0;i<r.q150;i++) vis.innerHTML += '<div class="barrote150">150</div>';
+for(let i=0;i<r.q160;i++) vis.innerHTML += '<div class="barrote160">160</div>';
+
+}
+
+function melhor(){
+
+let e = +espaco.value;
+if(!e) return;
+
+let best=null, min=e;
+
+for(let a=0;a<=e/150;a++){
+for(let b=0;b<=e/160;b++){
+
+let t = a*150 + b*160;
+
+if(t <= e && e-t < min){
+min = e-t;
+best = {q150:a,q160:b,total:t,sobra:e-t,espaco:e};
+}
+
+}}
+
+mostrar(best);
+
+}
+
+function manual(){
+
+let e = +espaco.value;
+let a = +q150.value || 0;
+let b = +q160.value || 0;
+
+mostrar({
+q150:a,
+q160:b,
+total:a*150 + b*160,
+sobra:e - (a*150 + b*160),
+espaco:e
+});
+
+}
+
+function limpar(){
+espaco.value = q150.value = q160.value = "";
+resultado.style.display = "none";
+}
+
+</script>
+
+</body>
+</html>
